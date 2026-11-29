@@ -5,6 +5,8 @@ described on the [GitHub Releases page](https://github.com/sbj-ee/markview/relea
 
 ## [Unreleased]
 
+## [1.3.0] - 2026-11-29
+
 ### Changed
 
 - Presentation mode is rebuilt. It opens full screen in its own window and
