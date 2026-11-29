@@ -17,6 +17,8 @@ import (
 	mathjax "github.com/litao91/goldmark-mathjax"
 	"github.com/yuin/goldmark/ast"
 	east "github.com/yuin/goldmark/extension/ast"
+
+	"github.com/sbj-ee/markview/internal/themes"
 )
 
 var (
@@ -665,16 +667,14 @@ func (r *Renderer) renderHeadingAsWidget(node *ast.Heading) {
 	colorName := getHeadingColorName(node.Level)
 	sizeName := getHeadingSizeName(node.Level)
 
-	rt := widget.NewRichText(&widget.ParagraphSegment{
-		Texts: []widget.RichTextSegment{
-			&widget.TextSegment{
-				Text: text,
-				Style: widget.RichTextStyle{
-					TextStyle: fyne.TextStyle{Bold: true},
-					ColorName: colorName,
-					SizeName:  sizeName,
-				},
-			},
+	// A top-level segment (not nested in a ParagraphSegment) so Fyne links
+	// it to the RichText and it honours container.ThemeOverride sizes.
+	rt := widget.NewRichText(&widget.TextSegment{
+		Text: text,
+		Style: widget.RichTextStyle{
+			TextStyle: fyne.TextStyle{Bold: true},
+			ColorName: colorName,
+			SizeName:  sizeName,
 		},
 	})
 	rt.Wrapping = fyne.TextWrapWord
@@ -1061,8 +1061,9 @@ func (r *Renderer) renderTableAsWidget(node *east.Table) {
 		colWidths[col] = maxWidth
 	}
 
-	// Define colors - use primary color for header to make it distinct
-	headerBgColor := theme.Color(theme.ColorNamePrimary)
+	// Header: a soft tint of the theme's primary colour behind bold
+	// foreground text, so it stands out while staying readable in every theme.
+	headerBgColor := theme.Color(themes.ColorNameTableHeaderBackground)
 	borderColor := theme.Color(theme.ColorNameSeparator)
 
 	// Build table as a VBox of rows
@@ -1128,16 +1129,18 @@ func (r *Renderer) createTableCell(text string, isHeader bool, bgColor, borderCo
 
 	var cellContent fyne.CanvasObject
 	if isHeader {
-		// Use RichText for header to allow custom text color
 		rt := widget.NewRichText(&widget.TextSegment{
 			Text: text,
 			Style: widget.RichTextStyle{
 				TextStyle: fyne.TextStyle{Bold: true},
-				ColorName: "tableHeader",
+				ColorName: themes.ColorNameTableHeader,
 			},
 		})
 		rt.Wrapping = fyne.TextWrapWord
-		cellContent = container.NewPadded(rt)
+		// Accent rule in the primary colour along the bottom of the header.
+		accent := canvas.NewRectangle(theme.Color(theme.ColorNamePrimary))
+		accent.SetMinSize(fyne.NewSize(0, 2))
+		cellContent = container.NewBorder(nil, accent, nil, nil, container.NewPadded(rt))
 	} else {
 		label := widget.NewLabel(text)
 		label.Wrapping = fyne.TextWrapWord

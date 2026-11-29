@@ -206,6 +206,9 @@ func NewMarkViewThemeWithOptions(themeType ThemeType, fontFamily FontFamily, fon
 
 // Color returns the color for the given theme color name
 func (m *MarkViewTheme) Color(name fyne.ThemeColorName, variant fyne.ThemeVariant) color.Color {
+	if name == ColorNameTableHeader || name == ColorNameTableHeaderBackground {
+		return m.tableHeaderColor(name, variant)
+	}
 	switch m.themeType {
 	case ThemeLight:
 		return m.lightColor(name)
@@ -340,10 +343,14 @@ func (m *MarkViewTheme) lightColor(name fyne.ThemeColorName) color.Color {
 	// Custom markdown colors
 	case theme.ColorNameHeaderBackground:
 		return color.RGBA{R: 246, G: 248, B: 250, A: 255} // Very light blue-gray
+	case "heading1", "heading2":
+		return color.RGBA{R: 0, G: 92, B: 158, A: 255} // Deep blue for H1, H2
+	case "heading3", "heading4":
+		return color.RGBA{R: 176, G: 88, B: 0, A: 255} // Burnt orange for H3, H4
+	case "heading5", "heading6":
+		return color.RGBA{R: 87, G: 96, B: 106, A: 255} // Slate gray for H5, H6
 	case "math":
 		return color.RGBA{R: 128, G: 90, B: 213, A: 255} // Purple for math
-	case "tableHeader":
-		return color.RGBA{R: 255, G: 165, B: 0, A: 255} // Orange for table headers
 
 	default:
 		return theme.DefaultTheme().Color(name, theme.VariantLight)
@@ -417,8 +424,6 @@ func (m *MarkViewTheme) darkColor(name fyne.ThemeColorName) color.Color {
 		return color.RGBA{R: 70, G: 72, B: 80, A: 255} // Subtle gray for horizontal rules
 	case "math":
 		return color.RGBA{R: 189, G: 147, B: 249, A: 255} // Purple for math
-	case "tableHeader":
-		return color.RGBA{R: 255, G: 165, B: 0, A: 255} // Orange for table headers
 
 	default:
 		return theme.DefaultTheme().Color(name, theme.VariantDark)
@@ -462,8 +467,6 @@ func (m *MarkViewTheme) nordColor(name fyne.ThemeColorName) color.Color {
 		return color.RGBA{R: 235, G: 203, B: 139, A: 255} // Nord13
 	case "math":
 		return color.RGBA{R: 180, G: 142, B: 173, A: 255} // Nord15 - Purple
-	case "tableHeader":
-		return color.RGBA{R: 235, G: 203, B: 139, A: 255} // Nord13 - Orange/gold for table headers
 	case theme.ColorNamePlaceHolder:
 		return color.RGBA{R: 136, G: 148, B: 166, A: 255} // Visible gray for comments
 	default:
@@ -504,8 +507,6 @@ func (m *MarkViewTheme) solarizedLightColor(name fyne.ThemeColorName) color.Colo
 		return color.RGBA{R: 181, G: 137, B: 0, A: 255} // Yellow
 	case "math":
 		return color.RGBA{R: 108, G: 113, B: 196, A: 255} // Violet
-	case "tableHeader":
-		return color.RGBA{R: 203, G: 75, B: 22, A: 255} // Orange for table headers
 	default:
 		return theme.DefaultTheme().Color(name, theme.VariantLight)
 	}
@@ -548,8 +549,6 @@ func (m *MarkViewTheme) solarizedDarkColor(name fyne.ThemeColorName) color.Color
 		return color.RGBA{R: 181, G: 137, B: 0, A: 255} // Yellow
 	case "math":
 		return color.RGBA{R: 108, G: 113, B: 196, A: 255} // Violet
-	case "tableHeader":
-		return color.RGBA{R: 203, G: 75, B: 22, A: 255} // Orange for table headers
 	case theme.ColorNamePlaceHolder:
 		return color.RGBA{R: 101, G: 123, B: 131, A: 255} // Base00 - visible gray for comments
 	default:
@@ -594,8 +593,6 @@ func (m *MarkViewTheme) monokaiColor(name fyne.ThemeColorName) color.Color {
 		return color.RGBA{R: 253, G: 151, B: 31, A: 255} // Orange
 	case "math":
 		return color.RGBA{R: 174, G: 129, B: 255, A: 255} // Purple
-	case "tableHeader":
-		return color.RGBA{R: 253, G: 151, B: 31, A: 255} // Orange for table headers
 	case theme.ColorNamePlaceHolder:
 		return color.RGBA{R: 117, G: 113, B: 94, A: 255} // Visible gray for comments
 	default:
@@ -640,8 +637,6 @@ func (m *MarkViewTheme) gruvboxDarkColor(name fyne.ThemeColorName) color.Color {
 		return color.RGBA{R: 250, G: 189, B: 47, A: 255} // Yellow
 	case "math":
 		return color.RGBA{R: 211, G: 134, B: 155, A: 255} // Purple
-	case "tableHeader":
-		return color.RGBA{R: 254, G: 128, B: 25, A: 255} // Orange for table headers
 	case theme.ColorNamePlaceHolder:
 		return color.RGBA{R: 146, G: 131, B: 116, A: 255} // fg3 - visible gray for comments
 	default:
@@ -686,8 +681,6 @@ func (m *MarkViewTheme) oneDarkColor(name fyne.ThemeColorName) color.Color {
 		return color.RGBA{R: 229, G: 192, B: 123, A: 255} // Yellow
 	case "math":
 		return color.RGBA{R: 198, G: 120, B: 221, A: 255} // Purple
-	case "tableHeader":
-		return color.RGBA{R: 209, G: 154, B: 102, A: 255} // Orange for table headers
 	case theme.ColorNamePlaceHolder:
 		return color.RGBA{R: 128, G: 135, B: 150, A: 255} // Comment gray - visible
 	default:
@@ -732,8 +725,6 @@ func (m *MarkViewTheme) aguaColor(name fyne.ThemeColorName) color.Color {
 		return color.RGBA{R: 144, G: 224, B: 239, A: 255} // Light aqua
 	case "math":
 		return color.RGBA{R: 150, G: 170, B: 230, A: 255} // Periwinkle
-	case "tableHeader":
-		return color.RGBA{R: 72, G: 202, B: 228, A: 255} // Cyan
 	case theme.ColorNamePlaceHolder:
 		return color.RGBA{R: 110, G: 140, B: 170, A: 255} // Muted slate blue
 	default:
@@ -779,8 +770,6 @@ func (m *MarkViewTheme) groovyColor(name fyne.ThemeColorName) color.Color {
 		return color.RGBA{R: 224, G: 168, B: 0, A: 255} // Mustard yellow
 	case "math":
 		return color.RGBA{R: 124, G: 138, B: 50, A: 255} // Avocado green
-	case "tableHeader":
-		return color.RGBA{R: 204, G: 102, B: 0, A: 255} // Burnt orange
 	case theme.ColorNamePlaceHolder:
 		return color.RGBA{R: 150, G: 125, B: 95, A: 255} // Muted tan
 	default:
@@ -825,8 +814,6 @@ func (m *MarkViewTheme) chiliPepperColor(name fyne.ThemeColorName) color.Color {
 	case "heading3", "heading4":
 		return color.RGBA{R: 76, G: 175, B: 80, A: 255} // Pepper green
 	case "math":
-		return color.RGBA{R: 240, G: 140, B: 0, A: 255} // Orange
-	case "tableHeader":
 		return color.RGBA{R: 240, G: 140, B: 0, A: 255} // Orange
 	case theme.ColorNamePlaceHolder:
 		return color.RGBA{R: 150, G: 130, B: 120, A: 255} // Muted warm gray

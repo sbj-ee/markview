@@ -33,30 +33,26 @@ func (m *MermaidBlock) CreateRenderer() fyne.WidgetRenderer {
 	border := canvas.NewRectangle(color.NRGBA{R: 80, G: 200, B: 120, A: 255})
 
 	// Create header label
-	header := widget.NewRichText(&widget.ParagraphSegment{
-		Texts: []widget.RichTextSegment{
-			&widget.TextSegment{
-				Text: "Mermaid Diagram",
-				Style: widget.RichTextStyle{
-					TextStyle: fyne.TextStyle{Bold: true, Italic: true},
-					ColorName: theme.ColorNameForeground,
-				},
+	header := widget.NewRichText(
+		&widget.TextSegment{
+			Text: "Mermaid Diagram",
+			Style: widget.RichTextStyle{
+				TextStyle: fyne.TextStyle{Bold: true, Italic: true},
+				ColorName: theme.ColorNameForeground,
 			},
 		},
-	})
+	)
 
 	// Create the mermaid content label
-	label := widget.NewRichText(&widget.ParagraphSegment{
-		Texts: []widget.RichTextSegment{
-			&widget.TextSegment{
-				Text: m.content,
-				Style: widget.RichTextStyle{
-					TextStyle: fyne.TextStyle{Monospace: true},
-					ColorName: theme.ColorNameForeground,
-				},
+	label := widget.NewRichText(
+		&widget.TextSegment{
+			Text: m.content,
+			Style: widget.RichTextStyle{
+				TextStyle: fyne.TextStyle{Monospace: true},
+				ColorName: theme.ColorNameForeground,
 			},
 		},
-	})
+	)
 	label.Wrapping = fyne.TextWrapWord
 
 	return &mermaidBlockRenderer{

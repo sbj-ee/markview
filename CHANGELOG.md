@@ -5,6 +5,24 @@ described on the [GitHub Releases page](https://github.com/sbj-ee/markview/relea
 
 ## [Unreleased]
 
+### Changed
+
+- Presentation mode is rebuilt. It opens full screen in its own window and
+  renders slides with MarkView's own renderer, so code highlighting, tables,
+  images and the current colour theme all carry over. Text is large and
+  zoomable (+/−/0), slides are centred, and a progress bar shows position.
+  Navigate with ←/→, Space, PgUp/PgDn, Home/End; F toggles full screen; Esc
+  exits. Slides split on `---`, `***` or `___` but no longer on separators
+  inside code fences, and YAML front matter is skipped. Unsaved edits are
+  presented.
+- Table header rows use a soft tint of the theme's primary colour with bold
+  text and an accent rule, replacing orange text on a bright primary
+  background. Header text keeps at least 4.5:1 contrast in all 11 themes.
+
+### Fixed
+
+- Headings were invisible in the Light theme (no heading colours defined).
+
 ## [1.2.1] - 2026-11-27
 
 ### Fixed
