@@ -16,7 +16,7 @@
   <a href="https://github.com/sbj-ee/markview/releases/latest"><img src="https://img.shields.io/github/v/release/sbj-ee/markview?label=latest%20release&color=2ea043" alt="Latest release"></a>
 </p>
 
-> 🎉 **MarkView v1.2.0 is out**: text now wraps to the window instead of running off the right edge (wide code blocks, tables and images no longer stretch the page), and updates install themselves. **Help → Check for Updates** verifies each release's minisign signature, installs it (`pkexec apt` on Linux, replacing `MarkView.app` in place on macOS) and offers to restart. **[Download the latest release →](https://github.com/sbj-ee/markview/releases/latest)**
+> 🎉 **MarkView v1.3.0 is out**: presentation mode is rebuilt. It opens full screen in its own window and renders slides with MarkView's own renderer, so code highlighting, tables, images and the current colour theme all carry over. Table headers now use a soft tint of the theme's primary colour with contrast that holds in all 11 themes, and headings are visible again in the Light theme. **[Download the latest release →](https://github.com/sbj-ee/markview/releases/latest)**
 
 ---
 
