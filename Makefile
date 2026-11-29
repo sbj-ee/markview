@@ -4,7 +4,7 @@
 BINARY_NAME=markview
 BUILD_DIR=bin
 CMD_DIR=cmd/markview
-VERSION?=1.2.1
+VERSION?=1.3.0
 
 # Go parameters
 GOCMD=go
