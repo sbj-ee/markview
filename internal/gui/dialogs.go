@@ -7,8 +7,6 @@ import "fyne.io/fyne/v2"
 // Labeling convention for the dismiss button:
 //   - single-button dialogs (navigators, pickers, viewers, settings) use "Close"
 //   - two-button forms use an action label ("Create", "Save", …) plus "Cancel"
-//
-// Presentation mode is an intentional exception and uses "Exit".
 var (
 	// dialogSizeList is for search/list/result dialogs: a search field or tabs
 	// above a scrolling list (quick switcher, command palette, search, etc.).

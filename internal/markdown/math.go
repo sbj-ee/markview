@@ -33,17 +33,15 @@ func (m *MathBlock) CreateRenderer() fyne.WidgetRenderer {
 	border := canvas.NewRectangle(color.NRGBA{R: 147, G: 112, B: 219, A: 255})
 
 	// Create the math content label
-	label := widget.NewRichText(&widget.ParagraphSegment{
-		Texts: []widget.RichTextSegment{
-			&widget.TextSegment{
-				Text: "∫ " + m.content,
-				Style: widget.RichTextStyle{
-					TextStyle: fyne.TextStyle{Monospace: true},
-					ColorName: theme.ColorNameForeground,
-				},
+	label := widget.NewRichText(
+		&widget.TextSegment{
+			Text: "∫ " + m.content,
+			Style: widget.RichTextStyle{
+				TextStyle: fyne.TextStyle{Monospace: true},
+				ColorName: theme.ColorNameForeground,
 			},
 		},
-	})
+	)
 	label.Wrapping = fyne.TextWrapWord
 
 	return &mathBlockRenderer{

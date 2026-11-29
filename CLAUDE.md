@@ -128,7 +128,7 @@ Split view provides side-by-side editing with live preview:
 GFM tables are rendered with styled grid layout:
 - Uses `HBox`/`VBox` containers instead of Fyne's Table widget (no scrollbars)
 - `FixedWidthContainer` - Custom widget for fixed-width cells with flexible height
-- Headers styled with primary background color and orange text (`tableHeader` color)
+- Headers use a soft tint of the primary color, bold foreground text, and a primary accent rule (derived per theme in `themes/table.go`, text kept at WCAG AA contrast)
 - Alternating row colors for readability
 - Word wrapping with automatic row height calculation
 - Column widths based on content with padding

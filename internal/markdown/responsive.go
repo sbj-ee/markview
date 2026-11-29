@@ -64,9 +64,9 @@ func NewResponsiveTable(content *fyne.Container, cells [][]*FixedWidthContainer,
 func (t *ResponsiveTable) applyWidth(avail float32) {
 	if avail > 0 && len(t.natural) > 1 {
 		// Rows are HBoxes, which put theme padding between cells.
-		avail -= theme.Padding() * float32(len(t.natural)-1)
+		avail -= theme.SizeForWidget(theme.SizeNamePadding, t) * float32(len(t.natural)-1)
 	}
-	widths := fitColumnWidths(t.natural, avail)
+	widths := fitColumnWidths(t.scaledNatural(), avail)
 	for _, row := range t.cells {
 		for i, cell := range row {
 			if i < len(widths) {
@@ -74,6 +74,24 @@ func (t *ResponsiveTable) applyWidth(avail float32) {
 			}
 		}
 	}
+}
+
+// scaledNatural returns the natural column widths adjusted for the text
+// size in effect for this widget. Widths are measured with the global theme
+// at render time, so a container.ThemeOverride with larger text (as in
+// presentation mode) would otherwise wrap every header.
+func (t *ResponsiveTable) scaledNatural() []float32 {
+	base := theme.TextSize()
+	cur := theme.SizeForWidget(theme.SizeNameText, t)
+	if base <= 0 || cur == base {
+		return t.natural
+	}
+	k := cur / base
+	out := make([]float32, len(t.natural))
+	for i, w := range t.natural {
+		out[i] = w * k
+	}
+	return out
 }
 
 // MinSize returns a small minimum width and the height the table needs at

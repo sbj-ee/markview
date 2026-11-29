@@ -1614,7 +1614,14 @@ func (w *Window) showPresentationMode() {
 		dialog.ShowInformation("Presentation Mode", "No file is currently open.", w.fyneWindow)
 		return
 	}
-	ShowPresentationMode(w.fyneWindow, w.contentBuffer)
+	// Present what the user is looking at, including unsaved edits.
+	content := w.contentBuffer
+	if w.splitViewMode && w.splitEditor != nil {
+		content = w.splitEditor.GetText()
+	} else if w.editMode && w.editor != nil {
+		content = w.editor.GetText()
+	}
+	ShowPresentationMode(w.app, w.fyneWindow, w.parser, content, filepath.Dir(w.currentFile))
 }
 
 // toggleLibraryMode toggles between library mode and normal mode
