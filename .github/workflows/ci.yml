@@ -45,3 +45,56 @@ jobs:
 
       - name: Build
         run: go build ./...
+
+      - name: Test macOS release signing
+        run: python3 scripts/test-macos-sign.py
+
+  macos-signing:
+    name: macOS signing dry run
+    runs-on: macos-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      # Exercises real signing and disk image rebuilding without Apple secrets.
+      - name: Sign and rebuild a test DMG
+        shell: bash
+        run: |
+          set -euo pipefail
+          work="$RUNNER_TEMP/signing-dry-run"
+          app="$work/MarkView.app"
+          dmg="$work/MarkView-test.dmg"
+          mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources"
+          printf 'int main(void) { return 0; }\n' > "$work/main.c"
+          cc "$work/main.c" -o "$app/Contents/MacOS/markview"
+          cat > "$app/Contents/Info.plist" <<'PLIST'
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0">
+          <dict>
+            <key>CFBundleExecutable</key><string>markview</string>
+            <key>CFBundleIdentifier</key><string>com.sbj-ee.markview.test</string>
+            <key>CFBundlePackageType</key><string>APPL</string>
+            <key>CFBundleVersion</key><string>1</string>
+          </dict>
+          </plist>
+          PLIST
+          printf 'APPL????' > "$app/Contents/PkgInfo"
+          codesign --force --sign - "$app"
+          hdiutil create -volname MarkView -srcfolder "$app" -format UDZO "$dmg"
+
+          # Loading the script with cleanup defines its functions; nothing has
+          # been created in its state directory yet.
+          source tools/macos_sign_notarize.sh cleanup
+          mkdir -p "$state_dir"
+          extract_app "$dmg" "$work/extracted"
+          signed="$work/extracted/MarkView.app"
+          sign_app_inside_out "$signed" -
+          dd if=/dev/urandom of="$signed/Contents/CodeResources" bs=1024 count=16
+          rebuild_dmg_with_app "$dmg" "$signed"
+          extract_app "$dmg" "$work/checked"
+          checked="$work/checked/MarkView.app"
+          codesign --verify --deep --strict --verbose=2 "$checked"
+          test -f "$checked/Contents/CodeResources"
+          test ! -L "$checked/Contents/CodeResources"
+          test -f "$checked/Contents/_CodeSignature/CodeResources"

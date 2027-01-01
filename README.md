@@ -128,7 +128,7 @@
 
 Pre-built packages are attached to every [release](https://github.com/sbj-ee/markview/releases/latest):
 
-- **macOS** — `MarkView-<version>.dmg` (universal). The app is ad-hoc signed, so on first launch right-click the app → **Open** to get past the Gatekeeper prompt.
+- **macOS** — `MarkView-<version>.dmg` (universal, for Apple Silicon and Intel). Starting with version 1.3.1, the DMG and `MarkView.app` are signed with an Apple Developer ID certificate and notarized by Apple. Open the DMG, drag `MarkView.app` to Applications, and open the app normally. Version 1.3.0 and earlier are ad-hoc signed; for those releases, right-click the app → **Open** on first launch to get past the Gatekeeper prompt.
 - **Debian / Ubuntu** — `markview_<version>_amd64.deb` → `sudo apt install ./markview_<version>_amd64.deb` (apt also installs its dependencies, such as `wkhtmltopdf`)
 - **Linux (generic)** — `markview_<version>_linux_amd64.tar.gz`
 
@@ -352,13 +352,78 @@ make package-deb
 make package-dmg
 
 # Specify version
-VERSION=1.3.0 make package-deb
-VERSION=1.3.0 make package-dmg
+VERSION=1.3.1 make package-deb
+VERSION=1.3.1 make package-dmg
 ```
 
 The packaging scripts create:
 - **Linux (.deb)**: Full package with desktop entry, icons, MIME types, and AppStream metadata
 - **macOS (.dmg)**: Universal binary (Intel + Apple Silicon) in a single DMG with app bundle, Info.plist and icons
+
+### Apple Developer ID signing (maintainers)
+
+Before pushing a release tag, set all six repository secrets below in
+**Settings > Secrets and variables > Actions > Repository secrets**. Do not put
+them in a GitHub environment. The release workflow runs when a `v*` tag is
+pushed. If any of these secrets is missing, the macOS job fails before building
+and reports the names of the missing secrets. No release is published without
+Developer ID signing and notarization. Signing, notarization, stapling, or
+Gatekeeper check failures also stop the release. Pull request and main branch
+CI do not use these secrets. Local builds with `make package-dmg` remain
+ad-hoc signed.
+
+| Secret | Format |
+| --- | --- |
+| `MACOS_CERT_P12_BASE64` | Base64 of a Developer ID Application certificate and its private key, exported as a `.p12` file |
+| `MACOS_CERT_PASSWORD` | The password chosen when exporting that `.p12` file |
+| `APPLE_TEAM_ID` | The 10-character Apple Developer Team ID |
+| `ASC_KEY_ID` | The App Store Connect API key ID |
+| `ASC_ISSUER_ID` | The App Store Connect issuer ID (a UUID) |
+| `ASC_KEY_P8_BASE64` | Base64 of the downloaded `AuthKey_XXXX.p8` file |
+
+To create them:
+
+1. In the Apple Developer account, create a **Developer ID Application**
+   certificate if you do not already have one, and install it in the login
+   keychain.
+2. In Keychain Access, open **login**, select **My Certificates**, expand the
+   Developer ID Application certificate so its private key is included, and
+   export it as a `.p12` file with a password. That password is
+   `MACOS_CERT_PASSWORD`.
+3. Encode the `.p12` file and copy the result:
+
+   ```sh
+   base64 -i cert.p12 | pbcopy
+   ```
+
+   Save it as `MACOS_CERT_P12_BASE64`.
+4. The Team ID is shown under Membership details in the Apple Developer
+   account. Save it as `APPLE_TEAM_ID`.
+5. In App Store Connect, open **Users and Access > Integrations > App Store
+   Connect API**, and create a key with the **Developer** role. Download the
+   `AuthKey_XXXX.p8` file. Apple lets you download it only once. The key ID is
+   `ASC_KEY_ID`, and the issuer ID on that page is `ASC_ISSUER_ID`.
+6. Encode the `.p8` file and save it as `ASC_KEY_P8_BASE64`:
+
+   ```sh
+   base64 -i AuthKey_XXXX.p8 | pbcopy
+   ```
+
+The workflow imports the certificate into a temporary keychain and signs the
+universal app inside-out with the hardened runtime and a secure timestamp. It
+adds no entitlements: MarkView is not sandboxed and links only to system
+libraries. It notarizes and staples the app, rebuilds and signs the DMG,
+notarizes and staples the DMG, and checks both with `stapler` and `spctl`.
+The temporary keychain and decoded key files are always deleted afterward.
+Only after these checks does the publish job write and sign `SHA256SUMS` with
+minisign. The updater continues to verify that minisign signature.
+
+To run the signing workflow tests locally, with mocked macOS commands and
+no Apple credentials:
+
+```sh
+python3 scripts/test-macos-sign.py
+```
 
 ---
 
