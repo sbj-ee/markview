@@ -5,6 +5,15 @@ described on the [GitHub Releases page](https://github.com/sbj-ee/markview/relea
 
 ## [Unreleased]
 
+## [1.3.1] - 2026-12-31
+
+### Changed
+
+- The universal macOS app and DMG are signed with an Apple Developer ID
+  certificate and notarized and stapled before release. The release workflow
+  fails without publishing if any required Apple signing secret is missing.
+  The minisign-signed `SHA256SUMS` and the updater are unchanged.
+
 ## [1.3.0] - 2026-11-29
 
 ### Changed
